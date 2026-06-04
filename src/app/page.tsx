@@ -1,7 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { projectIdeas, type ProjectIdea } from "@/data/projectIdeas";
+import {
+  projectIdeas,
+  studentProfiles,
+  type ProjectIdea,
+  type StudentProfile,
+} from "@/data/projectIdeas";
 
 type FilterState = {
   skillLevel: string;
@@ -12,8 +17,88 @@ type FilterState = {
 
 const allFilters = "All";
 
+type ProjectMatch = {
+  score: number;
+  reasons: string[];
+};
+
 function uniqueValues(values: string[]) {
   return Array.from(new Set(values)).sort();
+}
+
+function weeksFromProfile(timeAvailable: StudentProfile["timeAvailable"]) {
+  return Number.parseInt(timeAvailable, 10);
+}
+
+function weekRangeFromProject(timeAvailable: ProjectIdea["timeAvailable"]) {
+  const values = timeAvailable.match(/\d+/g)?.map(Number) ?? [];
+
+  if (values.length === 1) {
+    return { min: values[0], max: values[0] };
+  }
+
+  return { min: values[0] ?? 0, max: values[1] ?? values[0] ?? 0 };
+}
+
+function scoreProjectMatch(
+  profile: StudentProfile,
+  project: ProjectIdea,
+): ProjectMatch {
+  const stackMatches = profile.preferredStack.filter((tool) =>
+    project.stack.includes(tool),
+  );
+  const profileWeeks = weeksFromProfile(profile.timeAvailable);
+  const projectWeeks = weekRangeFromProject(project.timeAvailable);
+  const fitsTime =
+    profileWeeks >= projectWeeks.min && profileWeeks <= projectWeeks.max;
+  const nearTime =
+    !fitsTime &&
+    profileWeeks >= projectWeeks.min - 1 &&
+    profileWeeks <= projectWeeks.max + 1;
+
+  const reasons: string[] = [];
+  let score = 0;
+
+  if (project.skillLevel === profile.skillLevel) {
+    score += 3;
+    reasons.push("level");
+  }
+
+  if (project.careerPath === profile.careerPath) {
+    score += 3;
+    reasons.push("career path");
+  }
+
+  if (stackMatches.length > 0) {
+    score += Math.min(stackMatches.length, 2) * 2;
+    reasons.push(`stack: ${stackMatches.join(", ")}`);
+  }
+
+  if (fitsTime) {
+    score += 2;
+    reasons.push("time fit");
+  } else if (nearTime) {
+    score += 1;
+    reasons.push("near time fit");
+  }
+
+  return { score, reasons };
+}
+
+function getMatchLabel(score: number) {
+  if (score >= 9) {
+    return "Strong match";
+  }
+
+  if (score >= 6) {
+    return "Good match";
+  }
+
+  if (score >= 3) {
+    return "Partial match";
+  }
+
+  return "Explore";
 }
 
 function FilterGroup({
@@ -47,13 +132,17 @@ function FilterGroup({
 
 function ProjectCard({
   project,
+  match,
   selected,
   onSelect,
 }: {
   project: ProjectIdea;
+  match: ProjectMatch;
   selected: boolean;
   onSelect: () => void;
 }) {
+  const recommended = match.score >= 6;
+
   return (
     <button
       type="button"
@@ -61,18 +150,31 @@ function ProjectCard({
       className={`w-full rounded-lg border p-4 text-left shadow-sm transition ${
         selected
           ? "border-emerald-500 bg-emerald-50 ring-4 ring-emerald-100"
-          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+          : recommended
+            ? "border-emerald-200 bg-emerald-50/60 hover:border-emerald-300 hover:bg-emerald-50"
+            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
       }`}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
-          {project.skillLevel}
-        </span>
-        <span className="rounded-full bg-cyan-100 px-2.5 py-1 text-xs font-semibold text-cyan-800">
-          {project.careerPath}
-        </span>
-        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
-          {project.timeAvailable}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
+            {project.skillLevel}
+          </span>
+          <span className="rounded-full bg-cyan-100 px-2.5 py-1 text-xs font-semibold text-cyan-800">
+            {project.careerPath}
+          </span>
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+            {project.timeAvailable}
+          </span>
+        </div>
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            recommended
+              ? "bg-emerald-600 text-white"
+              : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {getMatchLabel(match.score)}
         </span>
       </div>
       <h2 className="mt-4 text-lg font-semibold text-slate-950">
@@ -89,7 +191,79 @@ function ProjectCard({
           </span>
         ))}
       </div>
+      {match.reasons.length > 0 ? (
+        <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">
+          Matches {match.reasons.join(" + ")}
+        </p>
+      ) : null}
     </button>
+  );
+}
+
+function ProfileSelector({
+  profiles,
+  selectedProfile,
+  onSelect,
+}: {
+  profiles: StudentProfile[];
+  selectedProfile: StudentProfile;
+  onSelect: (profileId: string) => void;
+}) {
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
+            Fake student profile
+          </p>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">
+            Match ideas to a sample student
+          </h2>
+        </div>
+        <label className="flex min-w-56 flex-col gap-2 text-sm font-medium text-slate-700">
+          Select profile
+          <select
+            value={selectedProfile.id}
+            onChange={(event) => onSelect(event.target.value)}
+            className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+          >
+            {profiles.map((profile) => (
+              <option key={profile.id} value={profile.id}>
+                {profile.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="grid gap-3 md:grid-cols-5">
+        {profiles.map((profile) => {
+          const selected = profile.id === selectedProfile.id;
+
+          return (
+            <button
+              key={profile.id}
+              type="button"
+              onClick={() => onSelect(profile.id)}
+              className={`rounded-lg border p-4 text-left shadow-sm transition ${
+                selected
+                  ? "border-emerald-500 bg-emerald-50 ring-4 ring-emerald-100"
+                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              <p className="text-sm font-semibold text-slate-950">
+                {profile.name}
+              </p>
+              <p className="mt-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+                {profile.skillLevel} / {profile.careerPath}
+              </p>
+              <p className="mt-3 text-sm leading-5 text-slate-600">
+                {profile.timeAvailable} available
+              </p>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -112,6 +286,9 @@ function SectionList({ title, items }: { title: string; items: string[] }) {
 }
 
 export default function Home() {
+  const [selectedProfileId, setSelectedProfileId] = useState(
+    studentProfiles[0].id,
+  );
   const [filters, setFilters] = useState<FilterState>({
     skillLevel: allFilters,
     stack: allFilters,
@@ -132,26 +309,56 @@ export default function Home() {
     [],
   );
 
-  const filteredProjects = projectIdeas.filter((project) => {
-    const matchesSkill =
-      filters.skillLevel === allFilters ||
-      project.skillLevel === filters.skillLevel;
-    const matchesStack =
-      filters.stack === allFilters || project.stack.includes(filters.stack);
-    const matchesPath =
-      filters.careerPath === allFilters ||
-      project.careerPath === filters.careerPath;
-    const matchesTime =
-      filters.timeAvailable === allFilters ||
-      project.timeAvailable === filters.timeAvailable;
+  const selectedProfile =
+    studentProfiles.find((profile) => profile.id === selectedProfileId) ??
+    studentProfiles[0];
 
-    return matchesSkill && matchesStack && matchesPath && matchesTime;
-  });
+  const projectMatches = useMemo(
+    () =>
+      new Map(
+        projectIdeas.map((project) => [
+          project.id,
+          scoreProjectMatch(selectedProfile, project),
+        ]),
+      ),
+    [selectedProfile],
+  );
+
+  const filteredProjects = projectIdeas
+    .filter((project) => {
+      const matchesSkill =
+        filters.skillLevel === allFilters ||
+        project.skillLevel === filters.skillLevel;
+      const matchesStack =
+        filters.stack === allFilters || project.stack.includes(filters.stack);
+      const matchesPath =
+        filters.careerPath === allFilters ||
+        project.careerPath === filters.careerPath;
+      const matchesTime =
+        filters.timeAvailable === allFilters ||
+        project.timeAvailable === filters.timeAvailable;
+
+      return matchesSkill && matchesStack && matchesPath && matchesTime;
+    })
+    .sort((left, right) => {
+      const leftScore = projectMatches.get(left.id)?.score ?? 0;
+      const rightScore = projectMatches.get(right.id)?.score ?? 0;
+
+      if (leftScore !== rightScore) {
+        return rightScore - leftScore;
+      }
+
+      return left.title.localeCompare(right.title);
+    });
 
   const selectedProject =
     filteredProjects.find((project) => project.id === selectedId) ??
     filteredProjects[0] ??
     projectIdeas[0];
+  const selectedProjectMatch = projectMatches.get(selectedProject.id) ?? {
+    score: 0,
+    reasons: [],
+  };
 
   function updateFilter(key: keyof FilterState, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -169,26 +376,26 @@ export default function Home() {
               Portfolio project ideas for CS students
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-              Browse synthetic project tracks, narrow them by goals and
-              constraints, then turn the selected idea into learning milestones,
-              a README outline, and resume-ready bullet drafts.
+              Choose a fake student profile, highlight matching project ideas,
+              then turn the selected idea into learning milestones, a README
+              outline, and resume-ready bullet drafts.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <div>
+              <p className="text-2xl font-semibold text-slate-950">
+                {studentProfiles.length}
+              </p>
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">
+                profiles
+              </p>
+            </div>
             <div>
               <p className="text-2xl font-semibold text-slate-950">
                 {projectIdeas.length}
               </p>
               <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">
                 ideas
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold text-slate-950">
-                {filterOptions.stack.length}
-              </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">
-                stacks
               </p>
             </div>
             <div>
@@ -201,6 +408,62 @@ export default function Home() {
             </div>
           </div>
         </header>
+
+        <ProfileSelector
+          profiles={studentProfiles}
+          selectedProfile={selectedProfile}
+          onSelect={setSelectedProfileId}
+        />
+
+        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                Active matching profile
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+                {selectedProfile.name}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {selectedProfile.focus}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <div className="rounded-lg bg-slate-100 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Level
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-950">
+                  {selectedProfile.skillLevel}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-100 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Path
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-950">
+                  {selectedProfile.careerPath}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-100 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Time
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-950">
+                  {selectedProfile.timeAvailable}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-100 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Stack
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-950">
+                  {selectedProfile.preferredStack.join(", ")}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-4">
           <FilterGroup
@@ -244,6 +507,7 @@ export default function Home() {
                 <ProjectCard
                   key={project.id}
                   project={project}
+                  match={projectMatches.get(project.id) ?? { score: 0, reasons: [] }}
                   selected={project.id === selectedProject.id}
                   onSelect={() => setSelectedId(project.id)}
                 />
@@ -269,17 +533,48 @@ export default function Home() {
                   </h2>
                 </div>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
-                  {selectedProject.timeAvailable}
+                  {getMatchLabel(selectedProjectMatch.score)}
                 </span>
               </div>
               <p className="mt-4 text-base leading-7 text-slate-600">
                 {selectedProject.summary}
               </p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg bg-slate-100 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Time
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-slate-950">
+                    {selectedProject.timeAvailable}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-100 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Level
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-slate-950">
+                    {selectedProject.skillLevel}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-100 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Match score
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-slate-950">
+                    {selectedProjectMatch.score} / 10
+                  </p>
+                </div>
+              </div>
               <div className="mt-5 rounded-lg bg-slate-950 p-4 text-sm leading-6 text-white">
                 <span className="font-semibold text-emerald-300">
                   Why it works:
                 </span>{" "}
                 {selectedProject.impact}
+                {selectedProjectMatch.reasons.length > 0 ? (
+                  <p className="mt-3 text-slate-300">
+                    Profile match: {selectedProjectMatch.reasons.join(", ")}.
+                  </p>
+                ) : null}
               </div>
             </section>
 
