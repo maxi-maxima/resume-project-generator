@@ -27,13 +27,25 @@ CS students often know they need portfolio projects, but they get stuck choosing
 - Local typed sample data
 
 ## Screenshots
+- Dashboard overview:
+<img width="1919" height="927" alt="Main Dashboard" src="https://github.com/user-attachments/assets/2cacdf59-66af-4e03-824d-39b23aa88fac" />
 
-Add screenshots here after capturing the local app:
+- Profile matching and project browser:
+<img width="1301" height="961" alt="Student Profile Match" src="https://github.com/user-attachments/assets/cb60242e-6996-47dd-afd4-ae3037741f8d" />
 
-- Dashboard overview
-- Profile matching and project browser
-- Selected project detail and comparison panel
-- README and resume bullet output panels
+- Selected project detail and comparison panel:
+<img width="483" height="646" alt="Two-project comparison" src="https://github.com/user-attachments/assets/f7214be3-7692-49fc-bb58-a91c9888e183" />
+
+- Learning Milestones
+<img width="523" height="251" alt="Learning Milstones" src="https://github.com/user-attachments/assets/56377155-1262-4e54-b223-6df6cd540d4b" />
+
+- README panel:
+<img width="460" height="954" alt="README DRAFT" src="https://github.com/user-attachments/assets/5b69ca64-7196-4c8a-b15b-b5d3ce24296c" />
+
+- Resume bullet output panel:
+<img width="483" height="510" alt="Resume Bullet Variants" src="https://github.com/user-attachments/assets/34ec6b3f-3b6a-4058-b1cb-cf2301ea3ee1" />
+
+
 
 ## What I Learned
 
