@@ -383,6 +383,174 @@ function SectionList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+function ComparisonProjectSummary({
+  label,
+  project,
+  match,
+}: {
+  label: string;
+  project: ProjectIdea;
+  match: ProjectMatch;
+}) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+        {label}
+      </p>
+      <h3 className="mt-2 text-lg font-semibold text-slate-950">
+        {project.title}
+      </h3>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Skill
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-800">
+            {project.skillLevel}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Path
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-800">
+            {project.careerPath}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Time
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-800">
+            {project.timeAvailable}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Match
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-800">
+            {match.score} / 10
+          </p>
+        </div>
+      </div>
+      <div className="mt-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Stack
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {project.stack.map((tool) => (
+            <span
+              key={tool}
+              className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600"
+            >
+              {tool}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Resume value / impact
+        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-700">
+          {project.impact}
+        </p>
+      </div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Milestones
+          </p>
+          <ul className="mt-2 space-y-2">
+            {project.milestones.slice(0, 3).map((milestone) => (
+              <li
+                key={milestone}
+                className="flex gap-2 text-sm leading-5 text-slate-700"
+              >
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                <span>{milestone}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Concepts
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {project.concepts.map((concept) => (
+              <span
+                key={concept}
+                className="rounded-md bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200"
+              >
+                {concept}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectComparisonPanel({
+  selectedProject,
+  comparisonProject,
+  comparisonOptions,
+  selectedMatch,
+  comparisonMatch,
+  onComparisonChange,
+}: {
+  selectedProject: ProjectIdea;
+  comparisonProject: ProjectIdea;
+  comparisonOptions: ProjectIdea[];
+  selectedMatch: ProjectMatch;
+  comparisonMatch: ProjectMatch;
+  onComparisonChange: (projectId: string) => void;
+}) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Two-project comparison
+          </p>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">
+            Compare selected idea with another sample project
+          </h2>
+        </div>
+        <label className="flex min-w-64 flex-col gap-2 text-sm font-medium text-slate-700">
+          Compare with
+          <select
+            value={comparisonProject.id}
+            onChange={(event) => onComparisonChange(event.target.value)}
+            className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+          >
+            {comparisonOptions.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        <ComparisonProjectSummary
+          label="Selected project"
+          project={selectedProject}
+          match={selectedMatch}
+        />
+        <ComparisonProjectSummary
+          label="Comparison project"
+          project={comparisonProject}
+          match={comparisonMatch}
+        />
+      </div>
+    </section>
+  );
+}
+
 function ReadmeDraftPanel({ project }: { project: ProjectIdea }) {
   const readmeSections: ReadmeSection[] = [
     { title: "Overview", items: project.readmeDraft.overview },
@@ -504,6 +672,9 @@ export default function Home() {
     timeAvailable: allFilters,
   });
   const [selectedId, setSelectedId] = useState(projectIdeas[0].id);
+  const [comparisonId, setComparisonId] = useState(
+    projectIdeas[1]?.id ?? projectIdeas[0].id,
+  );
 
   const filterOptions = useMemo(
     () => ({
@@ -564,6 +735,17 @@ export default function Home() {
     filteredProjects[0] ??
     projectIdeas[0];
   const selectedProjectMatch = projectMatches.get(selectedProject.id) ?? {
+    score: 0,
+    reasons: [],
+  };
+  const comparisonOptions = projectIdeas.filter(
+    (project) => project.id !== selectedProject.id,
+  );
+  const comparisonProject =
+    comparisonOptions.find((project) => project.id === comparisonId) ??
+    comparisonOptions[0] ??
+    selectedProject;
+  const comparisonProjectMatch = projectMatches.get(comparisonProject.id) ?? {
     score: 0,
     reasons: [],
   };
@@ -787,6 +969,15 @@ export default function Home() {
                 ) : null}
               </div>
             </section>
+
+            <ProjectComparisonPanel
+              selectedProject={selectedProject}
+              comparisonProject={comparisonProject}
+              comparisonOptions={comparisonOptions}
+              selectedMatch={selectedProjectMatch}
+              comparisonMatch={comparisonProjectMatch}
+              onComparisonChange={setComparisonId}
+            />
 
             <div className="grid gap-5 xl:grid-cols-2">
               <SectionList
