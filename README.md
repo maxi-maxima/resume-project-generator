@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Resume Project Generator for CS Students
 
-## Getting Started
+A fake-data Next.js dashboard that helps CS students choose realistic portfolio project ideas, understand what to build, and turn those ideas into GitHub README sections and resume bullet drafts.
 
-First, run the development server:
+## Problem
+
+CS students often know they need portfolio projects, but they get stuck choosing ideas that match their skill level, available time, preferred stack, and career goals. This project turns that vague decision into a guided workflow with sample profiles, project recommendations, learning milestones, and career-focused writing prompts.
+
+## Core Features
+
+- Fake student profile selector with sample goals, stacks, and timelines.
+- Project browser with filters for skill level, stack, career path, and time available.
+- Simple recommendation scoring based on profile fit, career path, stack overlap, and timeline.
+- Selected project detail panel with summary, match score, impact, milestones, and concepts to learn.
+- Two-project comparison panel for evaluating tradeoffs between project ideas.
+- Generated GitHub README draft sections for the selected project.
+- Beginner-friendly, technical, and concise resume bullet draft variants.
+- Local copy buttons for README and resume output sections.
+- MVP safety/status panel that clearly marks the app as fake/sample data only.
+
+## Tech Stack
+
+- Next.js App Router
+- React client components
+- TypeScript
+- Tailwind CSS
+- Local typed sample data
+
+## Screenshots
+
+Add screenshots here after capturing the local app:
+
+- Dashboard overview
+- Profile matching and project browser
+- Selected project detail and comparison panel
+- README and resume bullet output panels
+
+## What I Learned
+
+- How to model structured fake data with TypeScript types.
+- How to build controlled filters and derive UI state from local data.
+- How to create a simple scoring system that is easy to explain in a README or interview.
+- How to render multiple output panels from one selected project object.
+- How to keep a career-focused app privacy-safe by avoiding real resumes, accounts, emails, or job applications.
+
+## Privacy and Safety
+
+This MVP uses fake/sample data only.
+
+It does not use real resumes, real job applications, real users, accounts, payments, Supabase, email automation, private documents, or deployment credentials. All sample profiles, project ideas, README drafts, and resume bullets are synthetic.
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local development URL in your browser, usually:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Future Improvements
 
-## Learn More
+- Add local export/download for generated README and resume sections.
+- Add more fake student profiles across different career paths.
+- Add printable output for a selected project plan.
+- Add saved comparison presets for common student goals.
+- Polish screenshots and GitHub presentation.
+- Prepare for deployment later, after privacy and security review.
 
-To learn more about Next.js, take a look at the following resources:
+## Resume Bullet Draft
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Built a Next.js project recommendation dashboard for CS students using typed fake data, controlled filters, profile-based match scoring, and reusable React UI panels.
+- Created generated README and resume bullet output sections from structured local project data while keeping the MVP privacy-safe with fake/sample data only.
