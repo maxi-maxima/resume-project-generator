@@ -22,6 +22,11 @@ type ProjectMatch = {
   reasons: string[];
 };
 
+type ReadmeSection = {
+  title: string;
+  items: string[];
+};
+
 function uniqueValues(values: string[]) {
   return Array.from(new Set(values)).sort();
 }
@@ -99,6 +104,58 @@ function getMatchLabel(score: number) {
   }
 
   return "Explore";
+}
+
+function formatReadmeDraft(project: ProjectIdea, sections: ReadmeSection[]) {
+  return [
+    `# ${project.title}`,
+    ...sections.map((section) =>
+      [
+        `## ${section.title}`,
+        ...section.items.map((item) =>
+          section.title === "Overview" ? item : `- ${item}`,
+        ),
+      ].join("\n"),
+    ),
+  ].join("\n\n");
+}
+
+function formatResumeBullets(items: string[]) {
+  return items.map((item) => `- ${item}`).join("\n");
+}
+
+function CopyButton({ label, text }: { label: string; text: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyState("copied");
+    } catch {
+      setCopyState("error");
+    }
+
+    window.setTimeout(() => setCopyState("idle"), 1800);
+  }
+
+  const statusLabel =
+    copyState === "copied"
+      ? "Copied"
+      : copyState === "error"
+        ? "Copy failed"
+        : label;
+
+  return (
+    <button
+      type="button"
+      onClick={copyText}
+      className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+    >
+      {statusLabel}
+    </button>
+  );
 }
 
 function FilterGroup({
@@ -286,7 +343,7 @@ function SectionList({ title, items }: { title: string; items: string[] }) {
 }
 
 function ReadmeDraftPanel({ project }: { project: ProjectIdea }) {
-  const readmeSections = [
+  const readmeSections: ReadmeSection[] = [
     { title: "Overview", items: project.readmeDraft.overview },
     { title: "Features", items: project.readmeDraft.features },
     { title: "Tech stack", items: project.readmeDraft.techStack },
@@ -297,12 +354,16 @@ function ReadmeDraftPanel({ project }: { project: ProjectIdea }) {
     },
     { title: "Local setup", items: project.readmeDraft.setup },
   ];
+  const fullReadmeText = formatReadmeDraft(project, readmeSections);
 
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-        GitHub README draft
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          GitHub README draft
+        </h3>
+        <CopyButton label="Copy README" text={fullReadmeText} />
+      </div>
       <div className="mt-4 space-y-5 rounded-lg bg-slate-950 p-4 font-mono text-sm leading-6 text-slate-100">
         <p className="text-emerald-300"># {project.title}</p>
         {readmeSections.map((section) => (
@@ -331,16 +392,19 @@ function ResumeBulletPanel({
     {
       title: "Beginner-friendly",
       description: "Plain wording for early resume drafts.",
+      copyLabel: "Copy beginner",
       items: bullets.beginnerFriendly,
     },
     {
       title: "Technical",
       description: "More detail for project writeups and interviews.",
+      copyLabel: "Copy technical",
       items: bullets.technical,
     },
     {
       title: "Concise",
       description: "Shorter bullets for tight resume space.",
+      copyLabel: "Copy concise",
       items: bullets.concise,
     },
   ];
@@ -356,12 +420,20 @@ function ResumeBulletPanel({
             key={variant.title}
             className="rounded-lg border border-slate-200 bg-slate-50 p-4"
           >
-            <h4 className="text-sm font-semibold text-slate-950">
-              {variant.title}
-            </h4>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              {variant.description}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-950">
+                  {variant.title}
+                </h4>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  {variant.description}
+                </p>
+              </div>
+              <CopyButton
+                label={variant.copyLabel}
+                text={formatResumeBullets(variant.items)}
+              />
+            </div>
             <ul className="mt-3 space-y-3">
               {variant.items.map((item) => (
                 <li
