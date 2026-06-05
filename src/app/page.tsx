@@ -324,6 +324,47 @@ function ProfileSelector({
   );
 }
 
+function MvpSafetyPanel() {
+  const safetyItems = [
+    "Fake/sample data only",
+    "No real resumes",
+    "No real job applications",
+    "No accounts",
+    "No payments",
+    "No Supabase yet",
+    "No deployment",
+    "Phase 1 MVP status",
+  ];
+
+  return (
+    <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-800">
+            MVP safety/status
+          </p>
+          <h2 className="mt-1 text-lg font-semibold text-slate-950">
+            Local prototype boundaries
+          </h2>
+        </div>
+        <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+          Phase 1 MVP
+        </span>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {safetyItems.map((item) => (
+          <span
+            key={item}
+            className="rounded-md border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-900 shadow-sm"
+          >
+            {item}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function SectionList({ title, items }: { title: string; items: string[] }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -575,6 +616,8 @@ export default function Home() {
             </div>
           </div>
         </header>
+
+        <MvpSafetyPanel />
 
         <ProfileSelector
           profiles={studentProfiles}
