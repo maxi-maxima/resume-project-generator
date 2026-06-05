@@ -316,8 +316,10 @@ export const projectIdeas: ProjectIdea[] = [
       ],
       futureImprovements: [
         "Add more synthetic profiles for different student goals.",
-        "Add local-only copy buttons for README and resume sections.",
-        "Create a comparison view for two fake project ideas.",
+        "Add local export/download for generated README and resume sections.",
+        "Create printable output for sharing a selected project plan.",
+        "Add saved comparison presets for common student goals.",
+        "Polish the generated GitHub README structure before deployment prep.",
       ],
       setup: ["npm install", "npm run dev", "Select a fake student profile"],
     },
