@@ -285,6 +285,101 @@ function SectionList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+function ReadmeDraftPanel({ project }: { project: ProjectIdea }) {
+  const readmeSections = [
+    { title: "Overview", items: project.readmeDraft.overview },
+    { title: "Features", items: project.readmeDraft.features },
+    { title: "Tech stack", items: project.readmeDraft.techStack },
+    { title: "Learning notes", items: project.readmeDraft.learningNotes },
+    {
+      title: "Future improvements",
+      items: project.readmeDraft.futureImprovements,
+    },
+    { title: "Local setup", items: project.readmeDraft.setup },
+  ];
+
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        GitHub README draft
+      </h3>
+      <div className="mt-4 space-y-5 rounded-lg bg-slate-950 p-4 font-mono text-sm leading-6 text-slate-100">
+        <p className="text-emerald-300"># {project.title}</p>
+        {readmeSections.map((section) => (
+          <div key={section.title}>
+            <p className="text-emerald-300">## {section.title}</p>
+            <div className="mt-2 space-y-1">
+              {section.items.map((item) => (
+                <p key={item}>
+                  {section.title === "Overview" ? item : `- ${item}`}
+                </p>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ResumeBulletPanel({
+  bullets,
+}: {
+  bullets: ProjectIdea["resumeBullets"];
+}) {
+  const variants = [
+    {
+      title: "Beginner-friendly",
+      description: "Plain wording for early resume drafts.",
+      items: bullets.beginnerFriendly,
+    },
+    {
+      title: "Technical",
+      description: "More detail for project writeups and interviews.",
+      items: bullets.technical,
+    },
+    {
+      title: "Concise",
+      description: "Shorter bullets for tight resume space.",
+      items: bullets.concise,
+    },
+  ];
+
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        Resume bullet drafts
+      </h3>
+      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+        {variants.map((variant) => (
+          <div
+            key={variant.title}
+            className="rounded-lg border border-slate-200 bg-slate-50 p-4"
+          >
+            <h4 className="text-sm font-semibold text-slate-950">
+              {variant.title}
+            </h4>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              {variant.description}
+            </p>
+            <ul className="mt-3 space-y-3">
+              {variant.items.map((item) => (
+                <li
+                  key={item}
+                  className="flex gap-3 text-sm leading-6 text-slate-700"
+                >
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [selectedProfileId, setSelectedProfileId] = useState(
     studentProfiles[0].id,
@@ -589,28 +684,9 @@ export default function Home() {
               />
             </div>
 
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                GitHub README draft
-              </h3>
-              <div className="mt-4 rounded-lg bg-slate-950 p-4 font-mono text-sm leading-6 text-slate-100">
-                <p className="text-emerald-300"># {selectedProject.title}</p>
-                <p className="mt-3">{selectedProject.readmeDraft.overview}</p>
-                <p className="mt-4 text-emerald-300">## Features</p>
-                {selectedProject.readmeDraft.features.map((feature) => (
-                  <p key={feature}>- {feature}</p>
-                ))}
-                <p className="mt-4 text-emerald-300">## Local setup</p>
-                {selectedProject.readmeDraft.setup.map((step) => (
-                  <p key={step}>- {step}</p>
-                ))}
-              </div>
-            </section>
+            <ReadmeDraftPanel project={selectedProject} />
 
-            <SectionList
-              title="Resume bullet draft"
-              items={selectedProject.resumeBullets}
-            />
+            <ResumeBulletPanel bullets={selectedProject.resumeBullets} />
           </aside>
         </div>
       </div>
