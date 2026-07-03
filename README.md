@@ -37,7 +37,7 @@ CS students often know they need portfolio projects, but they get stuck choosing
 <img width="483" height="646" alt="Two-project comparison" src="https://github.com/user-attachments/assets/f7214be3-7692-49fc-bb58-a91c9888e183" />
 
 - Learning Milestones
-<img width="523" height="251" alt="Learning Milstones" src="https://github.com/user-attachments/assets/56377155-1262-4e54-b223-6df6cd540d4b" />
+<img width="523" height="251" alt="Learning Milestones" src="https://github.com/user-attachments/assets/56377155-1262-4e54-b223-6df6cd540d4b" />
 
 - README panel:
 <img width="460" height="954" alt="README DRAFT" src="https://github.com/user-attachments/assets/5b69ca64-7196-4c8a-b15b-b5d3ce24296c" />
